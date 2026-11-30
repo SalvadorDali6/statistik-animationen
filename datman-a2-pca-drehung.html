@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PCA as a rotation</title>
 <style>
+/* A2 v5 (30.11.2026): α1/α2 heißen weights wie auf den Folien (loadings = weight · √eigenvalue). */
 /* A2 v4: PCA as a rotation. v4: explains total = var(BW) + var(BH)., with the data of slides 148-152 (6 persons, body weight BW in kg,
    body height BH in cm). Body mass BM = α1·BW + α2·BH. Story as on the slides:
    mean (0.5/0.5, var 63.5) -> sum (1/1, var 254.2) -> rule α1² + α2² = 1, turn the line ->
@@ -115,7 +116,7 @@ table.mat td{padding:6px 18px;font-variant-numeric:tabular-nums;font-size:1.1rem
 <div class="status">
   <p id="say"></p>
   <div class="nums">
-    <div><div class="k">Loadings α1, α2</div><div class="v" id="nA">–</div></div>
+    <div><div class="k">Weights α1, α2</div><div class="v" id="nA">–</div></div>
     <div><div class="k">Variance of BM</div><div class="v" id="nV">–</div></div>
     <div><div class="k">Share of total variance (BW + BH)</div><div class="v xl" id="nS">–</div></div>
   </div>
@@ -255,9 +256,9 @@ function totTxt(){var d=st.mode==='m'?4:(st.mode==='std'?2:1);return "total = va
 function say(){
   var a=alpha(),v=varA(a),p=pc1(),pa=[Math.cos(p),Math.sin(p)],ps=varA(pa)/total();
   switch(st.step){
-    case 0:return "Each dot is one person: body weight (BW) and body height (BH), drawn around the average person (blue cross). Heavier persons tend to be taller. Idea: one new variable, body mass BM = α1·BW + α2·BH. The numbers α1 and α2 are the loadings: how much each variable counts.";
+    case 0:return "Each dot is one person: body weight (BW) and body height (BH), drawn around the average person (blue cross). Heavier persons tend to be taller. Idea: one new variable, body mass BM = α1·BW + α2·BH. The numbers α1 and α2 are the weights: how much each variable counts.";
     case 1:return "First try: the mean, α1 = α2 = 0.5. Each person lands on the orange line. That position is the person's new value, the score (here: BM, see table). The spread of the scores is the variance of BM: "+f(v,1)+".";
-    case 2:return "Second try: the sum, α1 = α2 = 1. Same line, but the variance is four times larger ("+f(v,1)+"). Bigger loadings only stretch the scores. To compare fairly, PCA fixes their size: α1² + α2² = 1.";
+    case 2:return "Second try: the sum, α1 = α2 = 1. Same line, but the variance is four times larger ("+f(v,1)+"). Bigger weights only stretch the scores. To compare fairly, PCA fixes their size: α1² + α2² = 1.";
     case 3:return "With α1² + α2² = 1 only the direction of the line is left to choose. Turn it with the slider and watch the spread of the scores. Try 0.8 / 0.6 from the slides: variance "+f(varA([0.8,0.6]),1)+".";
     case 4:return "Why the largest spread? BM should keep the persons as different as they really are. Across the cloud all scores bunch together, and BM can hardly tell who is who. Along the cloud the differences survive. The best direction is PC1: α1 = "+f(pa[0],2)+", α2 = "+f(pa[1],2)+", variance "+f(varA(pa),1)+", that is "+f(ps*100,0)+"\u00a0% of the total ("+totTxt()+").";
     default:

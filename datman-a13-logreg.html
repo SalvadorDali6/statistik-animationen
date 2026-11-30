@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Logistic regression: the best S-curve</title>
 <style>
+/* A13 v5 (30.11.2026): Newton-Schritt mit Schutz gegen det = 0 (beide Regler am Maximum); Schritt 8 nennt den Bezug zum Cut-off 12.05. */
 /* A13 v3 (26.11.2026): "log(odds) of being sick", new paragraph for the probe part in step 8.
    A13 v2 (26.11.2026): sliders stay in step 7 (Find maximum can be repeated), equation in the log(odds) plot,
    slope always 0.298, formulas typeset as formulas (HTML, works offline), legend red/blue.
@@ -154,7 +155,7 @@ var P=[];SICK.forEach(function(v){P.push({x:v,y:1})});HEALTHY.forEach(function(v
 P.sort(function(a,b){return a.x-b.x});
 function loglik(b0,b1){var s=0;P.forEach(function(p){var q=sig(b0+b1*p.x);s+=Math.log(Math.max(1e-300,p.y?q:1-q))});return s}
 function newton(b0,b1){var g0=0,g1=0,h00=0,h01=0,h11=0;P.forEach(function(p){var q=sig(b0+b1*p.x),w=q*(1-q),r=p.y-q;g0+=r;g1+=r*p.x;h00+=w;h01+=w*p.x;h11+=w*p.x*p.x});
-  var det=h00*h11-h01*h01;return [b0+(h11*g0-h01*g1)/det,b1+(-h01*g0+h00*g1)/det]}
+  var det=h00*h11-h01*h01;if(!(Math.abs(det)>1e-12))return [b0,b1];return [b0+(h11*g0-h01*g1)/det,b1+(-h01*g0+h00*g1)/det]}
 var BEST=(function(){var b=[0,0];for(var i=0;i<60;i++)b=newton(b[0],b[1]);return b})();
 var OLS=(function(){var n=P.length,mx=0,my=0;P.forEach(function(p){mx+=p.x/n;my+=p.y/n});var sxy=0,sxx=0;P.forEach(function(p){sxy+=(p.x-mx)*(p.y-my);sxx+=(p.x-mx)*(p.x-mx)});var b=sxy/sxx;return [my-b*mx,b]})();
 var START=[-1,0.12];
@@ -290,7 +291,7 @@ function say(){
     case 7:var z=b0+b1*st.x,o=Math.exp(z);
       return "Reading the result. The line (right): "+MF(LO+" = "+f2(b0)+" + "+f3(b1)+" · biomarker")+". The slope "+f3(b1)+" means: per 1 mg/ml more, the log(odds) of being sick rise by "+f3(b1)+", so the odds of being sick are multiplied by "+MF(EX("e",f3(b1))+" = "+Math.exp(b1).toFixed(2))+" (odds ratio).<span class=\"par\">At "+st.x.toFixed(1)+" mg/ml: "+MF(LO+" = "+f2(b0)+" + "+f3(b1)+" · "+st.x.toFixed(1)+" = "+f2(z))+", odds = "+(o>=10?o.toFixed(1):o.toFixed(2))+", "+MF("<i>p</i> = "+sig(z).toFixed(2))+". Drag the orange point or use the slider.</span>";
     case 8:var cut=-b0/b1,cc=counts();
-      return "From probability to decision: from "+MF("<i>p</i> = 0.5")+" on we say sick. On the right this is "+MF(LO+" = 0")+", at a biomarker of "+MF(FR("−intercept","slope")+" = "+FR(f2(-b0),f3(b1))+" = "+cut.toFixed(2))+" mg/ml. "+cc.tp+" of 6 sick people are found, "+cc.fp+" healthy person gets a false alarm: "+(cc.tp+cc.tn)+" of 12 correct. **This is the cut-off we used for the confusion matrix and the ROC curve.**||In the Classification Learner this model is called Logistic Regression. It calls a person sick when "+MF("<i>p</i> ≥ 0.5")+".";
+      return "From probability to decision: from "+MF("<i>p</i> = 0.5")+" on we say sick. On the right this is "+MF(LO+" = 0")+", at a biomarker of "+MF(FR("−intercept","slope")+" = "+FR(f2(-b0),f3(b1))+" = "+cut.toFixed(2))+" mg/ml. "+cc.tp+" of 6 sick people are found, "+cc.fp+" healthy person gets a false alarm: "+(cc.tp+cc.tn)+" of 12 correct. **It sorts the persons exactly like the cut-off 12.05 mg/ml of the confusion matrix and the ROC curve (nobody lies between 11.1 and 13).**||In the Classification Learner this model is called Logistic Regression. It calls a person sick when "+MF("<i>p</i> ≥ 0.5")+".";
     case 9:return "Move intercept and slope, press Find maximum or Random line. Which line makes the bars tallest? What happens to the S-curve when the slope gets negative?";
   }
 }
@@ -322,8 +323,8 @@ function render(){
 function stopAnim(){if(st.anim){cancelAnimationFrame(st.anim);st.anim=null}}
 function fit(){stopAnim();var path=[[st.b0,st.b1]],b=[st.b0,st.b1];
   /* damped Newton steps: visible climb, every step raises the likelihood */
-  for(var i=0;i<30;i++){var nb=newton(b[0],b[1]),t=1;while(loglik(b[0]+(nb[0]-b[0])*t,b[1]+(nb[1]-b[1])*t)<loglik(b[0],b[1])&&t>1e-3)t/=2;
-    b=[b[0]+(nb[0]-b[0])*t,b[1]+(nb[1]-b[1])*t];path.push(b);if(Math.abs(b[0]-BEST[0])<1e-6&&Math.abs(b[1]-BEST[1])<1e-7)break}
+  for(var i=0;i<30;i++){var nb=newton(b[0],b[1]),t=1;if(!isFinite(nb[0])||!isFinite(nb[1])||(nb[0]===b[0]&&nb[1]===b[1]))break;while(loglik(b[0]+(nb[0]-b[0])*t,b[1]+(nb[1]-b[1])*t)<loglik(b[0],b[1])&&t>1e-3)t/=2;
+    b=[b[0]+(nb[0]-b[0])*t,b[1]+(nb[1]-b[1])*t];if(!isFinite(b[0])||!isFinite(b[1]))break;path.push(b);if(Math.abs(b[0]-BEST[0])<1e-6&&Math.abs(b[1]-BEST[1])<1e-7)break}
   path.push(BEST.slice());var k=0,t0=null,ms=650;
   function tick(now){if(t0===null)t0=now;var t=Math.min(1,(now-t0)/ms),a=path[k],c=path[k+1];st.b0=a[0]+(c[0]-a[0])*ease(t);st.b1=a[1]+(c[1]-a[1])*ease(t);render();
     if(t>=1){k++;t0=null}if(k<path.length-1)st.anim=requestAnimationFrame(tick);else{st.anim=null;st.b0=BEST[0];st.b1=BEST[1];st.fitted=true;render()}}

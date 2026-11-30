@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cut-off, confusion matrix and ROC</title>
 <style>
+/* A9 v4 (30.11.2026): Schritt 2 erklärt, warum 12.05 und 11.13 (Log-Regression, p = 0.5) dieselbe Tabelle ergeben. */
 /* A9 v2: new step 6 "Comparing models" (three ROC curves); no slide numbers in the texts; key sentence bold;
    Classification Learner hints as an italic paragraph; metrics explained as questions; second column in step 9 clearer.
    A9 v1: cut-off, confusion matrix, sensitivity/specificity, PPV/NPV, ROC/AUC, prevalence, HIV example,
@@ -294,7 +295,7 @@ function say(){
   var s=st.step,M=metrics();
   switch(s){
     case 0:return "A blood test gives one number per person (biomarker in mg/ml). Red: 6 sick people, blue: 6 healthy people. Above which value should the test say sick? And how do we know whether the test is any good? Press Next.";
-    case 1:return "Cut-off at 12.05 mg/ml (where the logistic regression gives p = 0.5). Everyone at or above it is called sick. So each person lands in one of four boxes: TP (sick, called sick), FN (sick, but missed), FP (healthy, but false alarm), TN (healthy, called healthy). The four boxes together are the confusion matrix.";
+    case 1:return "Cut-off at 12.05 mg/ml, in the gap between 11.1 and 13. Every cut-off in this gap sorts the persons the same way, also 11.13 mg/ml, where the logistic regression gives p = 0.5. Everyone at or above it is called sick. So each person lands in one of four boxes: TP (sick, called sick), FN (sick, but missed), FP (healthy, but false alarm), TN (healthy, called healthy). The four boxes together are the confusion matrix.";
     case 2:return "From the four boxes come the key numbers. Sensitivity (recall): "+M.tp+" of "+(M.tp+M.fn)+" sick people are found. Specificity: "+M.tn+" of "+(M.tn+M.fp)+" healthy people are cleared. PPV (precision): "+M.tp+" of "+(M.tp+M.fp)+" positive results are really sick. Sensitivity and specificity describe the test, PPV and NPV what a result means for the patient.";
     case 3:return "Lower the cut-off to 7.75 mg/ml: more sick people are found, but more healthy people get a false alarm. Moving the cut-off always trades sensitivity against specificity. Drag the cut-off or use the slider. Now: sensitivity "+pct(M.sens)+", specificity "+pct(M.spec)+".";
     case 4:return "Every cut-off gives one pair: sensitivity and 1 − specificity. Going through all cut-offs draws the ROC curve. A perfect test goes straight up to the top left corner, a coin toss follows the diagonal. The area under the curve (AUC) sums it up: 1 = perfect, 0.5 = coin toss. Here AUC = "+D().roc.auc.toFixed(2)+".";

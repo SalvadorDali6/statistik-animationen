@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eigenvector explorer</title>
 <style>
+/* A7 v7 (30.11.2026): α1/α2 heißen weights wie auf den Folien. */
 /* A7 v5: eigenvectors and eigenvalues. Turn a vector v and watch A·v.
    When A·v points along v, v is an eigenvector and the stretch factor is the eigenvalue λ.
    Default (slides 76-81): steps 1-7, ends with the ellipse. No PCA yet.
@@ -256,7 +257,7 @@ function calcHTML(){
   return s;
 }
 function covBox(){var M=A(),e=eig(M),tot=M[0][0]+M[1][1];
-  return "<div class='box'><h3>Covariance matrix and PCA</h3>"+eigList(["PC1","PC2"])+"<p>The eigenvectors are the principal components: the directions of the data cloud. λ is the variance along each of them.</p>"+(st.mat==='cov'?"<p>PC1 = "+fmt(e[0].v[0])+"·BW + "+fmt(e[0].v[1])+"·BH. These two numbers are the loadings α1 and α2. The trial combination 0.8 / 0.6 had variance 129.9: PCA finds the best combination directly.</p>":"")+"<p>Total variance: <span class='cd'>"+fmt(M[0][0])+" + "+fmt(M[1][1])+"</span> = "+fmt(tot)+" = λ1 + λ2. <span class='e1'>PC1</span> holds "+Math.round(e[0].l/tot*100)+" % of it.</p></div>"}
+  return "<div class='box'><h3>Covariance matrix and PCA</h3>"+eigList(["PC1","PC2"])+"<p>The eigenvectors are the principal components: the directions of the data cloud. λ is the variance along each of them.</p>"+(st.mat==='cov'?"<p>PC1 = "+fmt(e[0].v[0])+"·BW + "+fmt(e[0].v[1])+"·BH. These two numbers are the weights α1 and α2. The trial combination 0.8 / 0.6 had variance 129.9: PCA finds the best combination directly.</p>":"")+"<p>Total variance: <span class='cd'>"+fmt(M[0][0])+" + "+fmt(M[1][1])+"</span> = "+fmt(tot)+" = λ1 + λ2. <span class='e1'>PC1</span> holds "+Math.round(e[0].l/tot*100)+" % of it.</p></div>"}
 function aboutHTML(){
   if(st.mat==='slide')return "<div class='box'><h3>Example matrix: not symmetric</h3><p><span class='co'>Top right (4) and bottom left (2)</span> differ. Eigenvectors meet at "+eigAngle()+"°.</p>"+eigList(["Eigenvector 1","Eigenvector 2"])+"</div>";
   if(st.mat==='sym')return "<div class='box'><h3>Symmetric matrix</h3><p><span class='co'>Top right = bottom left</span>: mirrored along "+DIAG+". Eigenvectors meet at 90°.</p>"+eigList(["Eigenvector 1","Eigenvector 2"])+"</div>";
