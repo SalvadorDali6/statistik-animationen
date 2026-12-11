@@ -314,6 +314,9 @@ function alwaysHealthy(){return {acc:0.8,sens:0,spec:1,ppv:NaN,npv:0.8,f1:0}}
 function note(){var s=st.step;
   if(s===7)return "Per 100,000 tested people. Red: really HIV+, blue: healthy.";
   if(s===5)return "Simulated scores of "+MODELS[st.model].name+" for 1,000 sick and 1,000 healthy people. Pale: on the wrong side of the cut-off. Drag the cut-off.";
+  var pv=prevalence();
+  if(pv!==null){var Np=pv<0.01?100000:10000,grp=D()===BIG?"These 1,000 sick and 1,000 healthy people (simulated)":"These 12 people";
+    return grp+" only show how the test behaves in each group (sensitivity, specificity); the table applies this to a population with "+pctP(pv)+" sick, i.e. "+num(pv*Np)+" sick and "+num((1-pv)*Np)+" healthy per "+num(Np)+". Drag the cut-off.";}
   if(D()===BIG)return "Simulated: 1,000 sick and 1,000 healthy people. Pale: on the wrong side of the cut-off. Drag the cut-off.";
   return s===0?"The 12 people from the slides. Red: sick, blue: healthy.":"Pale with dashed ring: on the wrong side of the cut-off."+(s===3||s>=5?" Drag the cut-off.":"");
 }
@@ -326,7 +329,7 @@ function fmtM(k,v){return k==="f1"?(isFinite(v)?v.toFixed(2):"–"):pct(v)}
 function renderMatrix(){
   var s=st.step,M=metrics(),f=M.sample?function(x){return String(x)}:num;
   var mark=s===2?{tp:1}:{};
-  $("cmNote").textContent=s===0?"Not filled yet: we need a cut-off first.":(M.sample?"Counts of the "+num(M.N)+" people.":"Expected per "+num(M.N)+" people, prevalence "+pctP(M.p)+".");
+  $("cmNote").textContent=s===0?"Not filled yet: we need a cut-off first.":(M.sample?"Counts of the "+num(M.N)+" people.":"Expected per "+num(M.N)+" people, prevalence "+pctP(M.p)+"."+(s===7?"":" Sensitivity and specificity come from the graph."));
   function cell(k,lab,ok){return '<td class="'+(ok?"ok":"bad")+'">'+(s===0?"–":f(M[k]))+'<small>'+lab+'</small></td>'}
   $("cm").innerHTML='<tr><th></th><th></th><th class="h" colspan="2">predicted</th></tr>'+
     '<tr><th></th><th></th><th>YES (sick)</th><th>NO (healthy)</th></tr>'+
